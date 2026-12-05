@@ -1,0 +1,23 @@
+{
+	"name": "api",
+	"version": "0.0.0",
+	"description": "",
+	"main": "index.js",
+	"scripts": {
+		"test": "echo \"Error: no test specified\" && exit 1",
+		"dev": "tsx watch src/index.ts"
+	},
+	"keywords": [],
+	"author": "Domen Koder",
+	"license": "MIT",
+	"type": "module",
+	"dependencies": {
+		"@hono/node-server": "^2.1.11",
+		"hono": "^4.13.23"
+	},
+	"devDependencies": {
+		"@types/node": "^26.6.11",
+		"tsx": "^4.23.15",
+		"typescript": "~7.0.2"
+	}
+}

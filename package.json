@@ -1,0 +1,22 @@
+{
+	"name": "hermes",
+	"version": "0.1.0",
+	"description": "",
+	"main": "index.js",
+	"scripts": {
+		"test": "echo \"Error: no test specified\" && exit 1"
+	},
+	"keywords": [],
+	"author": "Domen Koder",
+	"license": "MIT",
+	"devEngines": {
+		"packageManager": {
+			"name": "pnpm",
+			"version": "12.26.0",
+			"onFail": "download"
+		}
+	},
+	"packageManager": "pnpm@12.26.0",
+	"type": "module",
+	"private": "true"
+}
