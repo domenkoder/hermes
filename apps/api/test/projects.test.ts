@@ -1,4 +1,5 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { createHash } from 'node:crypto';
 import { pool } from '../src/db.js';
 import { STATUSES, TRANSITIONS } from '../src/status.js';
 import { cleanupTestUsers, closeDb, makeUser, request } from './helpers.js';
@@ -28,6 +29,7 @@ type Project = {
 	totalCents: number;
 	allowedNext: string[];
 	itemsLocked: boolean;
+	shareEnabled: boolean;
 };
 
 const ITEM = {
@@ -75,9 +77,124 @@ describe('authentication required', () => {
 		['PUT', `/projects/${FAKE_ID}`],
 		['POST', `/projects/${FAKE_ID}/status`],
 		['PUT', `/projects/${FAKE_ID}/items`],
+		['POST', `/projects/${FAKE_ID}/share-link`],
+		['DELETE', `/projects/${FAKE_ID}/share-link`],
 	])('%s %s returns 401 without a login', async (method, path) => {
 		const res = await request(method, path, { body: {} });
 		expect(res.status).toBe(401);
+	});
+});
+
+describe('customer share links', () => {
+	it('shows only safe project status fields without authentication', async () => {
+		const { user, customerId } = await userWithCustomer('share-status');
+		const project = await createProject(user.cookie, customerId, {
+			description: 'Private internal notes',
+			deadline: '2026-12-31',
+			items: [ITEM],
+		});
+
+		const created = await request(
+			'POST',
+			`/projects/${project.id}/share-link`,
+			{ cookie: user.cookie },
+		);
+		expect(created.status).toBe(201);
+		const { token } = (await created.json()) as { token: string };
+		expect(token).toMatch(/^[a-f0-9]{64}$/);
+
+		const { rows } = await pool.query(
+			'SELECT share_token_hash FROM projects WHERE id = $1',
+			[project.id],
+		);
+		expect(rows[0].share_token_hash).toBe(
+			createHash('sha256').update(token).digest('hex'),
+		);
+		expect(rows[0].share_token_hash).not.toBe(token);
+
+		const shared = await request('GET', `/public/projects/${token}`);
+		expect(shared.status).toBe(200);
+		expect(shared.headers.get('cache-control')).toBe('no-store');
+		expect(shared.headers.get('x-robots-tag')).toBe('noindex, nofollow');
+		const publicProject = await shared.json();
+		expect(publicProject).toMatchObject({
+			title: 'Website',
+			status: 'inquiry',
+		});
+		expect(Object.keys(publicProject).sort()).toEqual([
+			'status',
+			'statusChangedAt',
+			'title',
+		]);
+
+		const changed = await request('POST', `/projects/${project.id}/status`, {
+			cookie: user.cookie,
+			body: { status: 'quote' },
+		});
+		expect(changed.status).toBe(200);
+		const refreshed = await request('GET', `/public/projects/${token}`);
+		expect(await refreshed.json()).toMatchObject({ status: 'quote' });
+
+		const privateProject = await request('GET', `/projects/${project.id}`, {
+			cookie: user.cookie,
+		});
+		expect(await privateProject.json()).toMatchObject({ shareEnabled: true });
+	});
+
+	it('restricts link management to the project owner and revokes access', async () => {
+		const owner = await userWithCustomer('share-owner');
+		const other = await userWithCustomer('share-other');
+		const project = await createProject(owner.user.cookie, owner.customerId);
+		const created = await request(
+			'POST',
+			`/projects/${project.id}/share-link`,
+			{ cookie: owner.user.cookie },
+		);
+		expect(created.status).toBe(201);
+		const { token } = (await created.json()) as { token: string };
+
+		const stolen = await request(
+			'POST',
+			`/projects/${project.id}/share-link`,
+			{ cookie: other.user.cookie },
+		);
+		expect(stolen.status).toBe(404);
+		const unauthorizedRevoke = await request(
+			'DELETE',
+			`/projects/${project.id}/share-link`,
+			{ cookie: other.user.cookie },
+		);
+		expect(unauthorizedRevoke.status).toBe(404);
+		expect((await request('GET', `/public/projects/${token}`)).status).toBe(200);
+
+		const replaced = await request(
+			'POST',
+			`/projects/${project.id}/share-link`,
+			{ cookie: owner.user.cookie },
+		);
+		expect(replaced.status).toBe(201);
+		const { token: replacementToken } = (await replaced.json()) as {
+			token: string;
+		};
+		expect(replacementToken).not.toBe(token);
+		expect((await request('GET', `/public/projects/${token}`)).status).toBe(404);
+		expect(
+			(await request('GET', `/public/projects/${replacementToken}`)).status,
+		).toBe(200);
+
+		const revoked = await request(
+			'DELETE',
+			`/projects/${project.id}/share-link`,
+			{ cookie: owner.user.cookie },
+		);
+		expect(revoked.status).toBe(200);
+		expect(await revoked.json()).toEqual({ shareEnabled: false });
+		expect(
+			(await request('GET', `/public/projects/${replacementToken}`)).status,
+		).toBe(404);
+		expect((await request('GET', '/public/projects/not-a-token')).status).toBe(
+			404,
+		);
 	});
 });
 

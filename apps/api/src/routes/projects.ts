@@ -1,7 +1,9 @@
 import { Hono } from 'hono';
 import { z } from 'zod';
+import { randomBytes } from 'node:crypto';
 import { pool, withTransaction, type Db } from '../db.js';
 import { requireAuth, type AuthUser } from '../middleware/auth.js';
+import { hashToken } from '../session.js';
 import { dateOnly, emptyToNull, idSchema, optText } from '../validation.js';
 import {
 	STATUSES,
@@ -88,6 +90,7 @@ async function loadProject(db: Db, userId: string, id: string) {
             p.deadline::text AS deadline,
             p.customer_id AS "customerId",
             c.name AS "customerName",
+            p.share_token_hash IS NOT NULL AS "shareEnabled",
             p.status_changed_at AS "statusChangedAt",
             p.created_at AS "createdAt",
             p.updated_at AS "updatedAt"
@@ -212,6 +215,51 @@ projects.post('/', async (c) => {
 		);
 	}
 	return c.json(created, 201);
+});
+
+projects.post('/:id/share-link', async (c) => {
+	const user = c.get('user');
+	const id = idSchema.safeParse(c.req.param('id'));
+	if (!id.success) return c.json({ error: 'Not found' }, 404);
+
+	const token = randomBytes(32).toString('hex');
+	const enabled = await withTransaction(async (db) => {
+		const result = await db.query(
+			`UPDATE projects
+       SET share_token_hash = $3
+       WHERE id = $1 AND user_id = $2
+       RETURNING id`,
+			[id.data, user.id, hashToken(token)],
+		);
+		if (!result.rowCount) return false;
+		await log(db, user.id, id.data, 'share_link.created');
+		return true;
+	});
+
+	if (!enabled) return c.json({ error: 'Not found' }, 404);
+	return c.json({ token }, 201);
+});
+
+projects.delete('/:id/share-link', async (c) => {
+	const user = c.get('user');
+	const id = idSchema.safeParse(c.req.param('id'));
+	if (!id.success) return c.json({ error: 'Not found' }, 404);
+
+	const revoked = await withTransaction(async (db) => {
+		const result = await db.query(
+			`UPDATE projects
+       SET share_token_hash = NULL
+       WHERE id = $1 AND user_id = $2
+       RETURNING id`,
+			[id.data, user.id],
+		);
+		if (!result.rowCount) return false;
+		await log(db, user.id, id.data, 'share_link.revoked');
+		return true;
+	});
+
+	if (!revoked) return c.json({ error: 'Not found' }, 404);
+	return c.json({ shareEnabled: false });
 });
 
 // Update title, description and deadline
