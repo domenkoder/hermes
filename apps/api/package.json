@@ -5,7 +5,8 @@
 	"main": "index.js",
 	"scripts": {
 		"test": "echo \"Error: no test specified\" && exit 1",
-		"dev": "tsx watch src/index.ts"
+		"dev": "tsx watch --env-file=.env src/index.ts",
+		"migrate": "tsx --env-file=.env src/migrate.ts"
 	},
 	"keywords": [],
 	"author": "Domen Koder",
@@ -13,10 +14,14 @@
 	"type": "module",
 	"dependencies": {
 		"@hono/node-server": "^2.1.11",
-		"hono": "^4.13.23"
+		"@neon/config": "^1.14.17",
+		"@neon/env": "^2.1.20",
+		"hono": "^4.13.23",
+		"pg": "^8.23.1"
 	},
 	"devDependencies": {
 		"@types/node": "^26.6.11",
+		"@types/pg": "^8.23.1",
 		"tsx": "^4.23.15",
 		"typescript": "~7.0.2"
 	}
