@@ -4,9 +4,10 @@
 	"description": "",
 	"main": "index.js",
 	"scripts": {
-		"test": "echo \"Error: no test specified\" && exit 1",
+		"test": "vitest run",
 		"dev": "tsx watch --env-file=.env src/index.ts",
-		"migrate": "tsx --env-file=.env src/migrate.ts"
+		"migrate": "tsx --env-file=.env src/migrate.ts",
+		"migrate:test": "tsx --env-file=.env.test src/migrate.ts"
 	},
 	"keywords": [],
 	"author": "Domen Koder",
@@ -24,7 +25,9 @@
 	"devDependencies": {
 		"@types/node": "^26.6.11",
 		"@types/pg": "^8.23.1",
+		"dotenv": "^18.0.10",
 		"tsx": "^4.23.15",
-		"typescript": "~7.0.2"
+		"typescript": "~7.0.2",
+		"vitest": "^5.1.2"
 	}
 }
