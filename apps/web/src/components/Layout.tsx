@@ -1,5 +1,5 @@
 import { Link, NavLink, Outlet } from 'react-router-dom';
-import { useAuth } from '../auth';
+import { useAuth } from '../auth-context';
 
 function ProjectsIcon() {
 	return (

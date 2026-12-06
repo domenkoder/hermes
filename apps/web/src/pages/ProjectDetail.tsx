@@ -71,7 +71,10 @@ function DetailsForm(props: {
 				/>
 			</label>
 			{errors.map((msg) => (
-				<p key={msg} className="rounded-lg border border-red-900 bg-red-950/60 px-3 py-2 text-sm text-red-300">
+				<p
+					key={msg}
+					className="rounded-lg border border-red-900 bg-red-950/60 px-3 py-2 text-sm text-red-300"
+				>
 					{msg}
 				</p>
 			))}
@@ -173,7 +176,10 @@ export default function ProjectDetail() {
 		return (
 			<div className="space-y-4">
 				<p>This project doesn't exist.</p>
-				<Link to="/projects" className="font-semibold text-emerald-300 underline underline-offset-2">
+				<Link
+					to="/projects"
+					className="font-semibold text-emerald-300 underline underline-offset-2"
+				>
 					Back to projects
 				</Link>
 			</div>
@@ -181,7 +187,9 @@ export default function ProjectDetail() {
 	}
 	if (!project)
 		return errors.length ? (
-			<p className="rounded-lg border border-red-900 bg-red-950/60 px-4 py-3 text-sm text-red-300">{errors[0]}</p>
+			<p className="rounded-lg border border-red-900 bg-red-950/60 px-4 py-3 text-sm text-red-300">
+				{errors[0]}
+			</p>
 		) : (
 			<p className="text-sm text-slate-400">Loading project…</p>
 		);
@@ -195,7 +203,7 @@ export default function ProjectDetail() {
 				<span aria-hidden="true">←</span> All projects
 			</Link>
 
-			<section className="space-y-5 rounded-2xl border border-emerald-900/70 bg-gradient-to-br from-slate-900 via-slate-900 to-emerald-950/60 p-5 shadow-lg shadow-black/20 sm:p-7">
+			<section className="space-y-5 rounded-2xl border border-emerald-900/70 bg-linear-to-br from-slate-900 via-slate-900 to-emerald-950/60 p-5 shadow-lg shadow-black/20 sm:p-7">
 				{editing ? (
 					<DetailsForm
 						project={project}
@@ -319,14 +327,19 @@ export default function ProjectDetail() {
 							Save items
 						</button>
 						{dirty && (
-							<span className="text-xs font-semibold text-amber-300">Unsaved changes</span>
+							<span className="text-xs font-semibold text-amber-300">
+								Unsaved changes
+							</span>
 						)}
 					</div>
 				)}
 			</section>
 
 			{errors.map((msg) => (
-				<p key={msg} className="rounded-lg border border-red-900 bg-red-950/60 px-3 py-2 text-sm text-red-300">
+				<p
+					key={msg}
+					className="rounded-lg border border-red-900 bg-red-950/60 px-3 py-2 text-sm text-red-300"
+				>
 					{msg}
 				</p>
 			))}

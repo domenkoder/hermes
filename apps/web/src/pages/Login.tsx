@@ -1,7 +1,7 @@
 import { useState, type FormEvent } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { ApiError } from '../api';
-import { useAuth } from '../auth';
+import { useAuth } from '../auth-context';
 
 export default function Login() {
 	const { login } = useAuth();

@@ -16,10 +16,15 @@ export default function Projects() {
 	const [projects, setProjects] = useState<ProjectSummary[] | null>(null);
 	const [error, setError] = useState<string | null>(null);
 
-	useEffect(() => {
-		let cancelled = false;
+	function changeFilter(nextFilter: Status | 'all') {
+		if (nextFilter === filter) return;
 		setProjects(null);
 		setError(null);
+		setFilter(nextFilter);
+	}
+
+	useEffect(() => {
+		let cancelled = false;
 		const query = filter === 'all' ? '' : `?status=${filter}`;
 		api<ProjectSummary[]>(`/projects${query}`)
 			.then((rows) => !cancelled && setProjects(rows))
@@ -59,7 +64,7 @@ export default function Projects() {
 							key={status}
 							type="button"
 							aria-pressed={active}
-							onClick={() => setFilter(status)}
+							onClick={() => changeFilter(status)}
 							className={`min-h-8 rounded-full px-3 text-xs font-semibold transition ${
 								active
 									? 'border border-emerald-800 bg-emerald-950 text-emerald-300'
