@@ -16,6 +16,9 @@ export default function Layout() {
 						<NavLink to="/customers" className={linkClass}>
 							Customers
 						</NavLink>
+						<NavLink to="/projects" className={linkClass}>
+							Projects
+						</NavLink>
 					</nav>
 					<div className="flex items-center gap-4 text-sm">
 						<span className="text-slate-600">{user?.displayName}</span>

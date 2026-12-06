@@ -4,6 +4,9 @@ import { AuthProvider, useAuth } from './auth';
 import Layout from './components/Layout';
 import Customers from './pages/Customers';
 import Login from './pages/Login';
+import ProjectDetail from './pages/ProjectDetail';
+import ProjectNew from './pages/ProjectNew';
+import Projects from './pages/Projects';
 
 function RequireLogin({ children }: { children: ReactNode }) {
 	const { user, loading } = useAuth();
@@ -25,7 +28,10 @@ export default function App() {
 							</RequireLogin>
 						}
 					>
-						<Route index element={<Navigate to="/customers" replace />} />
+						<Route index element={<Navigate to="/projects" replace />} />
+						<Route path="projects" element={<Projects />} />
+						<Route path="projects/new" element={<ProjectNew />} />
+						<Route path="projects/:id" element={<ProjectDetail />} />
 						<Route path="customers" element={<Customers />} />
 					</Route>
 					<Route path="*" element={<Navigate to="/" replace />} />

@@ -2,6 +2,7 @@ import { Hono } from 'hono';
 import { pool } from './db.js';
 import { auth } from './routes/auth.js';
 import { customers } from './routes/customers.js';
+import { projects } from './routes/projects.js';
 
 export const app = new Hono();
 
@@ -14,3 +15,4 @@ app.get('/health/db', async (c) => {
 
 app.route('/auth', auth);
 app.route('/customers', customers);
+app.route('/projects', projects);
