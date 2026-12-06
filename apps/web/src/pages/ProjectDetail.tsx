@@ -2,13 +2,15 @@ import { useEffect, useState, type FormEvent } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { api, ApiError } from '../api';
 import ItemsEditor from '../components/ItemsEditor';
+import ShareLinkPanel from '../components/ShareLinkPanel';
 import StatusBadge from '../components/StatusBadge';
 import { describeError } from '../lib/errors';
 import { formatMoney } from '../lib/format';
 import { draftFromItem, draftsToPayload, type ItemDraft } from '../lib/items';
 import { STATUS_LABELS, type Project, type Status } from '../types';
 
-const input = 'mt-1 w-full rounded border border-slate-300 px-3 py-2';
+const input =
+	'mt-2 block min-h-11 w-full rounded-lg border border-slate-700 bg-slate-950 px-3 text-sm text-slate-100 outline-none transition placeholder:text-slate-500 focus:border-emerald-500 focus:ring-4 focus:ring-emerald-400/10';
 
 function DetailsForm(props: {
 	project: Project;
@@ -40,8 +42,8 @@ function DetailsForm(props: {
 	}
 
 	return (
-		<form onSubmit={onSubmit} className="space-y-3">
-			<label className="block text-sm">
+		<form onSubmit={onSubmit} className="space-y-4">
+			<label className="block text-xs font-semibold text-slate-300">
 				Title
 				<input
 					required
@@ -50,16 +52,16 @@ function DetailsForm(props: {
 					className={input}
 				/>
 			</label>
-			<label className="block text-sm">
+			<label className="block text-xs font-semibold text-slate-300">
 				Description
 				<textarea
 					rows={3}
 					value={description}
 					onChange={(e) => setDescription(e.target.value)}
-					className={input}
+					className={`${input} min-h-24 py-3`}
 				/>
 			</label>
-			<label className="block text-sm">
+			<label className="block text-xs font-semibold text-slate-300">
 				Deadline
 				<input
 					type="date"
@@ -69,22 +71,22 @@ function DetailsForm(props: {
 				/>
 			</label>
 			{errors.map((msg) => (
-				<p key={msg} className="text-sm text-red-600">
+				<p key={msg} className="rounded-lg border border-red-900 bg-red-950/60 px-3 py-2 text-sm text-red-300">
 					{msg}
 				</p>
 			))}
-			<div className="flex gap-2">
+			<div className="flex flex-wrap gap-2">
 				<button
 					type="submit"
 					disabled={busy}
-					className="rounded bg-slate-900 px-4 py-2 text-white disabled:opacity-50"
+					className="min-h-10 rounded-lg bg-emerald-400 px-4 text-sm font-bold text-slate-950 transition hover:bg-emerald-300 disabled:cursor-not-allowed disabled:opacity-50"
 				>
 					Save
 				</button>
 				<button
 					type="button"
 					onClick={props.onCancel}
-					className="rounded border border-slate-300 px-4 py-2"
+					className="min-h-10 rounded-lg border border-slate-700 px-4 text-sm font-semibold text-slate-300 transition hover:bg-slate-800"
 				>
 					Cancel
 				</button>
@@ -169,9 +171,9 @@ export default function ProjectDetail() {
 
 	if (missing) {
 		return (
-			<div className="space-y-3">
+			<div className="space-y-4">
 				<p>This project doesn't exist.</p>
-				<Link to="/projects" className="underline">
+				<Link to="/projects" className="font-semibold text-emerald-300 underline underline-offset-2">
 					Back to projects
 				</Link>
 			</div>
@@ -179,18 +181,21 @@ export default function ProjectDetail() {
 	}
 	if (!project)
 		return errors.length ? (
-			<p className="text-red-600">{errors[0]}</p>
+			<p className="rounded-lg border border-red-900 bg-red-950/60 px-4 py-3 text-sm text-red-300">{errors[0]}</p>
 		) : (
-			<p>Loading...</p>
+			<p className="text-sm text-slate-400">Loading project…</p>
 		);
 
 	return (
-		<div className="space-y-4">
-			<Link to="/projects" className="text-sm text-slate-600 hover:underline">
-				← All projects
+		<div className="space-y-5">
+			<Link
+				to="/projects"
+				className="inline-flex items-center gap-2 text-xs font-semibold text-slate-400 no-underline hover:text-emerald-300"
+			>
+				<span aria-hidden="true">←</span> All projects
 			</Link>
 
-			<section className="space-y-3 rounded-lg bg-white p-5 shadow">
+			<section className="space-y-5 rounded-2xl border border-emerald-900/70 bg-gradient-to-br from-slate-900 via-slate-900 to-emerald-950/60 p-5 shadow-lg shadow-black/20 sm:p-7">
 				{editing ? (
 					<DetailsForm
 						project={project}
@@ -204,27 +209,32 @@ export default function ProjectDetail() {
 					<>
 						<div className="flex items-start justify-between gap-4">
 							<div>
-								<h1 className="text-2xl font-semibold">{project.title}</h1>
-								<p className="text-sm text-slate-600">
+								<p className="mb-2 text-[10px] font-bold uppercase tracking-[0.16em] text-emerald-400">
+									Project overview
+								</p>
+								<h1 className="m-0 text-2xl font-semibold tracking-tight text-slate-100 sm:text-3xl">
+									{project.title}
+								</h1>
+								<p className="mt-2 text-sm text-slate-400">
 									{project.customerName}
 									{project.deadline && ` · due ${project.deadline}`}
 								</p>
 							</div>
-							<div className="text-right">
+							<div className="shrink-0 text-right">
 								<StatusBadge status={project.status} />
-								<p className="mt-2 text-lg font-medium">
+								<p className="mt-2 text-xl font-semibold tracking-tight text-slate-100">
 									{formatMoney(project.totalCents)}
 								</p>
 							</div>
 						</div>
 						{project.description && (
-							<p className="whitespace-pre-wrap text-sm">
+							<p className="max-w-3xl whitespace-pre-wrap text-sm leading-7 text-slate-300">
 								{project.description}
 							</p>
 						)}
 						<button
 							onClick={() => setEditing(true)}
-							className="rounded border border-slate-300 px-3 py-1 text-sm"
+							className="min-h-9 rounded-lg border border-slate-700 bg-slate-800 px-3 text-xs font-semibold text-slate-300 transition hover:bg-slate-700"
 						>
 							Edit details
 						</button>
@@ -232,10 +242,17 @@ export default function ProjectDetail() {
 				)}
 			</section>
 
-			<section className="space-y-3 rounded-lg bg-white p-5 shadow">
-				<h2 className="font-semibold">Status</h2>
+			<section className="space-y-4 rounded-2xl border border-slate-800 bg-slate-900 p-5 shadow-lg shadow-black/20 sm:p-6">
+				<div>
+					<p className="mb-1 text-[10px] font-bold uppercase tracking-[0.14em] text-slate-500">
+						Next step
+					</p>
+					<h2 className="m-0 text-base font-semibold text-slate-100">
+						Project status
+					</h2>
+				</div>
 				{project.allowedNext.length === 0 ? (
-					<p className="text-sm text-slate-600">
+					<p className="text-sm text-slate-400">
 						This project is finished. No further moves.
 					</p>
 				) : (
@@ -245,10 +262,10 @@ export default function ProjectDetail() {
 								key={s}
 								disabled={busy}
 								onClick={() => moveTo(s)}
-								className={`rounded px-3 py-1.5 text-sm disabled:opacity-50 ${
+								className={`min-h-9 rounded-lg px-3 text-xs font-bold transition disabled:cursor-not-allowed disabled:opacity-50 ${
 									s === 'cancelled'
-										? 'border border-red-300 text-red-700'
-										: 'bg-slate-900 text-white'
+										? 'border border-red-900 bg-red-950 text-red-300 hover:bg-red-900'
+										: 'bg-emerald-400 text-slate-950 hover:bg-emerald-300'
 								}`}
 							>
 								{s === 'cancelled'
@@ -260,10 +277,27 @@ export default function ProjectDetail() {
 				)}
 			</section>
 
-			<section className="space-y-3 rounded-lg bg-white p-5 shadow">
-				<h2 className="font-semibold">Line items</h2>
+			<ShareLinkPanel
+				projectId={project.id}
+				shareEnabled={project.shareEnabled}
+				onShareEnabledChange={(shareEnabled) =>
+					setProject((current) =>
+						current ? { ...current, shareEnabled } : current,
+					)
+				}
+			/>
+
+			<section className="space-y-4 rounded-2xl border border-slate-800 bg-slate-900 p-5 shadow-lg shadow-black/20 sm:p-6">
+				<div>
+					<p className="mb-1 text-[10px] font-bold uppercase tracking-[0.14em] text-slate-500">
+						Scope & estimate
+					</p>
+					<h2 className="m-0 text-base font-semibold text-slate-100">
+						Line items
+					</h2>
+				</div>
 				{project.itemsLocked && (
-					<p className="text-sm text-slate-600">
+					<p className="rounded-lg bg-slate-800 px-3 py-2 text-sm text-slate-300">
 						Items are locked because this project is {project.status}.
 					</p>
 				)}
@@ -276,23 +310,23 @@ export default function ProjectDetail() {
 					}}
 				/>
 				{!project.itemsLocked && (
-					<div className="flex items-center gap-3">
+					<div className="flex flex-wrap items-center gap-3">
 						<button
 							onClick={saveItems}
 							disabled={busy || !dirty}
-							className="rounded bg-slate-900 px-4 py-2 text-white disabled:opacity-50"
+							className="min-h-10 rounded-lg bg-emerald-400 px-4 text-sm font-bold text-slate-950 transition hover:bg-emerald-300 disabled:cursor-not-allowed disabled:opacity-50"
 						>
 							Save items
 						</button>
 						{dirty && (
-							<span className="text-sm text-amber-700">Unsaved changes</span>
+							<span className="text-xs font-semibold text-amber-300">Unsaved changes</span>
 						)}
 					</div>
 				)}
 			</section>
 
 			{errors.map((msg) => (
-				<p key={msg} className="text-sm text-red-600">
+				<p key={msg} className="rounded-lg border border-red-900 bg-red-950/60 px-3 py-2 text-sm text-red-300">
 					{msg}
 				</p>
 			))}

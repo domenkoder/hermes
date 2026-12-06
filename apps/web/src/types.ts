@@ -47,4 +47,11 @@ export type Project = ProjectSummary & {
 	items: Item[];
 	allowedNext: Status[];
 	itemsLocked: boolean;
+	shareEnabled: boolean;
+};
+
+export type SharedProject = {
+	title: string;
+	status: Status;
+	statusChangedAt: string;
 };

@@ -22,7 +22,8 @@ type Props = {
 	onCancel: () => void;
 };
 
-const inputClass = 'mt-1 w-full rounded border border-slate-300 px-3 py-2';
+const inputClass =
+	'mt-2 block min-h-11 w-full rounded-lg border border-slate-700 bg-slate-950 px-3 text-sm text-slate-100 outline-none transition placeholder:text-slate-500 focus:border-emerald-500 focus:ring-4 focus:ring-emerald-400/10';
 
 function Field(props: {
 	label: string;
@@ -32,7 +33,7 @@ function Field(props: {
 	required?: boolean;
 }) {
 	return (
-		<label className="block text-sm">
+		<label className="block text-xs font-semibold text-slate-300">
 			{props.label}
 			<input
 				type={props.type ?? 'text'}
@@ -110,21 +111,26 @@ export default function CustomerForm({ customer, onSaved, onCancel }: Props) {
 	return (
 		<form
 			onSubmit={onSubmit}
-			className="space-y-3 rounded-lg bg-white p-5 shadow"
+			className="space-y-5 rounded-2xl border border-slate-800 bg-slate-900 p-5 shadow-lg shadow-black/20 sm:p-7"
 		>
-			<h2 className="text-lg font-semibold">
-				{customer ? 'Edit customer' : 'New customer'}
-			</h2>
+			<div>
+				<p className="mb-2 text-[10px] font-bold uppercase tracking-[0.16em] text-emerald-400">
+					Your people
+				</p>
+				<h2 className="text-xl font-semibold tracking-tight text-slate-100">
+					{customer ? 'Edit customer' : 'New customer'}
+				</h2>
+			</div>
 
 			<Field label="Name *" value={name} onChange={setName} required />
 			<Field label="Company" value={company} onChange={setCompany} />
-			<div className="grid grid-cols-2 gap-3">
+			<div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
 				<Field label="Email" type="email" value={email} onChange={setEmail} />
 				<Field label="Phone" value={phone} onChange={setPhone} />
 			</div>
 			<Field label="Tax number" value={taxNumber} onChange={setTaxNumber} />
 			<Field label="Address" value={addressLine} onChange={setAddressLine} />
-			<div className="grid grid-cols-3 gap-3">
+			<div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
 				<Field
 					label="Postal code"
 					value={postalCode}
@@ -144,36 +150,36 @@ export default function CustomerForm({ customer, onSaved, onCancel }: Props) {
 				onChange={setTerms}
 			/>
 
-			<label className="block text-sm">
+			<label className="block text-xs font-semibold text-slate-300">
 				Notes
 				<textarea
 					value={notes}
 					onChange={(e) => setNotes(e.target.value)}
 					rows={3}
-					className={inputClass}
+					className={`${inputClass} min-h-24 py-3`}
 				/>
 			</label>
 
 			{errors.length > 0 && (
-				<ul className="text-sm text-red-600">
+				<ul className="list-inside list-disc rounded-lg border border-red-900 bg-red-950/60 px-3 py-2 text-sm text-red-300">
 					{errors.map((msg) => (
 						<li key={msg}>{msg}</li>
 					))}
 				</ul>
 			)}
 
-			<div className="flex gap-2">
+			<div className="flex flex-wrap gap-2">
 				<button
 					type="submit"
 					disabled={busy}
-					className="rounded bg-slate-900 px-4 py-2 text-white disabled:opacity-50"
+					className="min-h-10 rounded-lg bg-emerald-400 px-4 text-sm font-bold text-slate-950 transition hover:bg-emerald-300 disabled:cursor-not-allowed disabled:opacity-50"
 				>
 					{busy ? 'Saving...' : 'Save'}
 				</button>
 				<button
 					type="button"
 					onClick={onCancel}
-					className="rounded border border-slate-300 px-4 py-2"
+					className="min-h-10 rounded-lg border border-slate-700 px-4 text-sm font-semibold text-slate-300 transition hover:bg-slate-800"
 				>
 					Cancel
 				</button>

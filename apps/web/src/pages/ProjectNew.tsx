@@ -7,7 +7,8 @@ import { describeError } from '../lib/errors';
 import { draftsToPayload, type ItemDraft } from '../lib/items';
 import type { Project } from '../types';
 
-const input = 'mt-1 w-full rounded border border-slate-300 px-3 py-2';
+const input =
+	'mt-2 block min-h-11 w-full rounded-lg border border-slate-700 bg-slate-950 px-3 text-sm text-slate-100 outline-none transition placeholder:text-slate-500 focus:border-emerald-500 focus:ring-4 focus:ring-emerald-400/10';
 
 export default function ProjectNew() {
 	const navigate = useNavigate();
@@ -51,11 +52,21 @@ export default function ProjectNew() {
 
 	if (customers?.length === 0) {
 		return (
-			<div className="space-y-3">
-				<h1 className="text-2xl font-semibold">New project</h1>
-				<p className="text-slate-600">
+			<div className="space-y-4 rounded-2xl border border-slate-800 bg-slate-900 p-6 shadow-lg shadow-black/20">
+				<div>
+					<p className="mb-2 text-[10px] font-bold uppercase tracking-[0.16em] text-emerald-400">
+						Make it official
+					</p>
+					<h1 className="text-2xl font-semibold tracking-tight text-slate-100">
+						New project
+					</h1>
+				</div>
+				<p className="text-sm leading-relaxed text-slate-400">
 					A project needs a customer.{' '}
-					<Link to="/customers" className="underline">
+					<Link
+						to="/customers"
+						className="font-semibold text-emerald-300 underline underline-offset-2"
+					>
 						Add one first
 					</Link>
 					.
@@ -67,11 +78,21 @@ export default function ProjectNew() {
 	return (
 		<form
 			onSubmit={onSubmit}
-			className="space-y-4 rounded-lg bg-white p-5 shadow"
+			className="space-y-6 rounded-2xl border border-slate-800 bg-slate-900 p-5 shadow-lg shadow-black/20 sm:p-7"
 		>
-			<h1 className="text-2xl font-semibold">New project</h1>
+			<div>
+				<p className="mb-2 text-[10px] font-bold uppercase tracking-[0.16em] text-emerald-400">
+					Make it official
+				</p>
+				<h1 className="text-2xl font-semibold tracking-tight text-slate-100">
+					New project
+				</h1>
+				<p className="mt-2 text-sm text-slate-400">
+					Add a few details to get this work underway.
+				</p>
+			</div>
 
-			<label className="block text-sm">
+			<label className="block text-xs font-semibold text-slate-300">
 				Customer *
 				<select
 					required
@@ -89,7 +110,7 @@ export default function ProjectNew() {
 				</select>
 			</label>
 
-			<label className="block text-sm">
+			<label className="block text-xs font-semibold text-slate-300">
 				Title *
 				<input
 					required
@@ -99,17 +120,17 @@ export default function ProjectNew() {
 				/>
 			</label>
 
-			<label className="block text-sm">
+			<label className="block text-xs font-semibold text-slate-300">
 				Description
 				<textarea
 					rows={3}
 					value={description}
 					onChange={(e) => setDescription(e.target.value)}
-					className={input}
+					className={`${input} min-h-24 py-3`}
 				/>
 			</label>
 
-			<label className="block text-sm">
+			<label className="block text-xs font-semibold text-slate-300">
 				Deadline
 				<input
 					type="date"
@@ -120,29 +141,31 @@ export default function ProjectNew() {
 			</label>
 
 			<div>
-				<h2 className="mb-2 text-sm font-medium">Line items</h2>
+				<h2 className="mb-3 text-base font-semibold text-slate-100">
+					Line items
+				</h2>
 				<ItemsEditor drafts={drafts} onChange={setDrafts} />
 			</div>
 
 			{errors.length > 0 && (
-				<ul className="text-sm text-red-600">
+				<ul className="list-inside list-disc rounded-lg border border-red-900 bg-red-950/60 px-3 py-2 text-sm text-red-300">
 					{errors.map((msg) => (
 						<li key={msg}>{msg}</li>
 					))}
 				</ul>
 			)}
 
-			<div className="flex gap-2">
+			<div className="flex flex-wrap gap-2">
 				<button
 					type="submit"
 					disabled={busy}
-					className="rounded bg-slate-900 px-4 py-2 text-white disabled:opacity-50"
+					className="min-h-10 rounded-lg bg-emerald-400 px-4 text-sm font-bold text-slate-950 transition hover:bg-emerald-300 disabled:cursor-not-allowed disabled:opacity-50"
 				>
 					{busy ? 'Creating...' : 'Create project'}
 				</button>
 				<Link
 					to="/projects"
-					className="rounded border border-slate-300 px-4 py-2"
+					className="inline-flex min-h-10 items-center rounded-lg border border-slate-700 px-4 text-sm font-semibold text-slate-300 no-underline transition hover:bg-slate-800"
 				>
 					Cancel
 				</Link>
