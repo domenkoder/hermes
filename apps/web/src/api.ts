@@ -1,8 +1,14 @@
 export class ApiError extends Error {
 	status: number;
-	constructor(status: number, message: string) {
+	issues?: Record<string, string[]>;
+	constructor(
+		status: number,
+		message: string,
+		issues?: Record<string, string[]>,
+	) {
 		super(message);
 		this.status = status;
+		this.issues = issues;
 	}
 }
 
@@ -19,6 +25,10 @@ export async function api<T>(
 	});
 	const data = await res.json().catch(() => null);
 	if (!res.ok)
-		throw new ApiError(res.status, data?.error ?? 'Something went wrong');
+		throw new ApiError(
+			res.status,
+			data?.error ?? 'Something went wrong',
+			data?.issues,
+		);
 	return data as T;
 }

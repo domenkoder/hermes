@@ -1,7 +1,8 @@
 import type { ReactNode } from 'react';
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
 import { AuthProvider, useAuth } from './auth';
-import Home from './pages/Home';
+import Layout from './components/Layout';
+import Customers from './pages/Customers';
 import Login from './pages/Login';
 
 function RequireLogin({ children }: { children: ReactNode }) {
@@ -18,13 +19,16 @@ export default function App() {
 				<Routes>
 					<Route path="/login" element={<Login />} />
 					<Route
-						path="/"
 						element={
 							<RequireLogin>
-								<Home />
+								<Layout />
 							</RequireLogin>
 						}
-					/>
+					>
+						<Route index element={<Navigate to="/customers" replace />} />
+						<Route path="customers" element={<Customers />} />
+					</Route>
+					<Route path="*" element={<Navigate to="/" replace />} />
 				</Routes>
 			</BrowserRouter>
 		</AuthProvider>
